@@ -1,6 +1,6 @@
 {
   "name": "dsh-chat-mode",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Chat 模式：DeepSeek Harness 的纯聊天 Agent 预设，只加载 AGENTS.md、只保留联网搜索，其余工具全部屏蔽。",
   "type": "module",
   "main": "./index.js",
@@ -34,7 +34,7 @@
     "url": "https://github.com/TongenShen/dsh-chat-mode/issues"
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.1",
+    "dsh": ">=0.2.3-alpha.2",
     "node": "^22.19.0 || >=24.0.0"
   },
   "dsh": {

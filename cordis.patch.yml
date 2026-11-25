@@ -1,7 +1,7 @@
 # Chat 模式：一个聊天用的 Agent 预设。
-# 挂载 persona（对话人设）、agent-instructions（载入 AGENTS.md）、联网搜索（tool-web）
-# 和压缩；chat-no-tools 把 Host 的全局工具 working_directory 排除，
-# 只留下本预设的 web_search/web_fetch。
+# 挂载 persona（对话人设）、agent-instructions（载入 AGENTS.md）、联网搜索（tool-web）、
+# chat-no-tools（屏蔽 Host 全局工具）和压缩；chat-no-tools 在预设 scope 里建立
+# restriction，只把本预设自己的 web_search/web_fetch 留给 Agent。
 - insert:
     - id: preset-chat
       name: '@deepseek-ai/dsh-agent-preset'
