@@ -42,20 +42,20 @@ https://github.com/TongenShen/dsh-chat-mode
 | `persona` | 聊天人设，明确要求需要时调用联网搜索 |
 | `agent-instructions` | 载入 `AGENTS.md`（用户全局 + 项目级） |
 | `tool-web` | 注册 `web_search` / `web_fetch` |
-| `chat-no-tools` | 在预设 scope 里执行 `ctx.tools.restrict({ deny })`，屏蔽 Host 的全局工具 |
+| `chat-no-tools` | 在预设 scope 里执行 `ctx.tools.restrict({ allow: [] })`，屏蔽 Host 的全局工具 |
 | `compaction` | 自动上下文压缩 + `/compact` 命令 |
 
 预设 `id` 是 `chat`，显示名 `Chat`，`order: 0`（排在预设列表最前）。想改显示名或排序，直接改 `cordis.patch.yml` 里的 `name` / `order`。
 
 ### `chat-no-tools` 是怎么屏蔽工具的
 
-`index.js` 在预设 scope 里建立 tool restriction，作用于选择该预设的每个 Agent：
+`index.js` 在预设 scope 里建立一条 tool restriction，作用于选择该预设的每个 Agent：
 
-1. 用 `ctx.tools.definitions()`（不传 scope 即全局视图）读出当前全部全局工具名；
-2. 用 `ctx.tools.restrict({ deny: names })` 把这些名字全部屏蔽——预设自己在同一 scope 注册的 `web_search` / `web_fetch` 不受影响；
-3. 监听 `tools/change`，全局工具集变化时重新同步，所以运行期新注册的全局工具也会被屏蔽。
+1. 用 `ctx.tools.restrict({ allow: [] })` 把「允许的继承工具集合」设为空——Host 注册的全局工具一律不可见；
+2. restriction 只作用于继承来的工具，预设自己在同一 scope 注册的 `web_search` / `web_fetch` 仍然可见；
+3. 不再需要枚举工具名，也不用监听 `tools/change`：运行期新注册的全局工具天然被这条规则挡住。
 
-`deny` 只能写当时真实存在的全局工具名：写一个不存在的名字会让 `restrict()` 抛 `unknown global tool`，整个预设加载失败。这正是旧版写死 `working_directory` 时在 0.2.3 上装不上的原因，所以这里改成动态读取。
+这依赖 `restrict()` 的 `allow` 语义（允许集合），而不是逐个列 `deny` 名单。`deny` 虽然可以写任意名字，但需要先枚举出当时的全局工具，枚举 API 一旦改名（`tools.definitions()` 在 0.2.3 上已是 `tools.getAll()`）就会在预设加载时抛错、整个预设装不上。旧版写死 `working_directory` 也是同一类问题，`allow: []` 从根上避开它们。
 
 ## 注意事项
 

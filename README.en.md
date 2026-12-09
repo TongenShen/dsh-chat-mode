@@ -33,13 +33,13 @@ Restart DSH afterwards, then select **Chat** when creating a new session.
 
 ### How `chat-no-tools` hides tools
 
-`index.js` installs a tool restriction in the preset scope, which every Agent selecting the preset inherits:
+`index.js` installs one tool restriction in the preset scope, which every Agent selecting the preset inherits:
 
-1. Read the current global tool names through `ctx.tools.definitions()` (no scope argument means the global view).
-2. Deny all of them with `ctx.tools.restrict({ deny: names })`. The `web_search` and `web_fetch` registrations this preset makes in the same scope stay visible.
-3. Re-sync on `tools/change`, so the restriction never misses a global tool registered later.
+1. `ctx.tools.restrict({ allow: [] })` makes the allowed set of inherited tools empty, so every global tool registered by the Host is invisible.
+2. A restriction only masks inherited tools, so the `web_search` and `web_fetch` registrations this preset makes in the same scope stay visible.
+3. No name enumeration and no `tools/change` listener is needed: a global tool registered later is filtered by the same rule automatically.
 
-A name in `deny` must be an existing global tool: naming an unknown one makes `restrict()` throw `unknown global tool` and fails the whole preset. That is why the earlier hardcoded `working_directory` broke installation on 0.2.3, and why the list is read at runtime now.
+This relies on the `allow` (keep-only) form instead of an enumerated `deny` list. A `deny` list needs to read the current global tool names first, and that enumeration API can be renamed (on 0.2.3, `tools.definitions()` is already `tools.getAll()`), which throws while the preset is mounting and makes the whole preset uninstallable. The earlier hardcoded `working_directory` failed the same way; `allow: []` avoids that class of failure.
 
 ## Notes
 
